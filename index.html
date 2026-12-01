@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEEP INSERT | เอกดนัย คงวัฒนานนท์ — AI Systems Engineer &amp; Agentic AI Solutions Architect</title>
+
+  <!-- Google Fonts: Inter, Noto Sans Thai, JetBrains Mono, Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            script: ['Caveat', 'cursive'],
+          },
+          colors: {
+            navy: {
+              950: '#030812',
+              900: '#060e1d',
+              850: '#091529',
+              800: '#0d1b33',
+              700: '#152747',
+            },
+            neon: {
+              cyan: '#00e5ff',
+              green: '#39ff14',
+              emerald: '#22c55e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base dark background with subtle tech grid and ambient emerald/cyan glow */
+    body {
+      background-color: #030812;
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(34, 197, 94, 0.09), transparent 35%),
+        radial-gradient(circle at 15% 45%, rgba(0, 229, 255, 0.06), transparent 35%),
+        radial-gradient(circle at 80% 78%, rgba(34, 197, 94, 0.08), transparent 38%),
+        linear-gradient(to right, rgba(30, 58, 95, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 95, 0.16) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      background-attachment: fixed;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(90deg, #00e5ff 0%, #39ff14 100%);
+      color: #030812;
+      transition: all 0.25s ease;
+    }
+    .btn-gradient:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 24px rgba(57, 255, 20, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .text-gradient {
+      background: linear-gradient(90deg, #38bdf8 0%, #4ade80 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .glass-card {
+      background: rgba(8, 17, 33, 0.82);
+      border: 1px solid rgba(30, 58, 95, 0.55);
+      backdrop-filter: blur(10px);
+    }
+
+    .glass-card-highlight {
+      background: linear-gradient(180deg, rgba(10, 24, 42, 0.92) 0%, rgba(7, 22, 28, 0.86) 100%);
+      border: 1px solid rgba(57, 255, 20, 0.38);
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.08);
+    }
+
+    /* Diagram grid background */
+    .diagram-grid {
+      background-color: #050c19;
+      background-image:
+        linear-gradient(to right, rgba(30, 58, 95, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 95, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Interactive Diagram Node Styles */
+    .arch-node {
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .arch-node:hover {
+      border-color: rgba(56, 189, 248, 0.75);
+      transform: translateY(-1px);
+    }
+    .arch-node.node-selected {
+      border-color: #76ff03 !important;
+      box-shadow: 0 0 20px rgba(118, 255, 3, 0.28), inset 0 0 12px rgba(0, 229, 255, 0.12);
+      background: rgba(13, 30, 48, 0.95) !important;
+    }
+    .arch-node.node-sim-active {
+      border-color: #00e5ff !important;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.45);
+      transform: scale(1.03);
+    }
+    .arch-node.node-dimmed {
+      opacity: 0.4;
+    }
+
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .animate-dash {
+      animation: dashMove 1.2s linear infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.65; }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/70 bg-navy-950/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-full bg-navy-800 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,229,255,0.2)] group-hover:border-neon-green/70 transition">
+          <!-- Sprout / Neural Leaf SVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21V11" stroke="#39ff14" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 13C12 8.5 15.5 5 20 5C20 9.5 16.5 13 12 13Z" stroke="#39ff14" stroke-width="1.8" fill="rgba(57,255,20,0.2)"/>
+            <path d="M12 15C12 11 9 8 5 8C5 12 8 15 12 15Z" stroke="#00e5ff" stroke-width="1.8" fill="rgba(0,229,255,0.2)"/>
+            <circle cx="12" cy="5" r="1.5" fill="#00e5ff"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold tracking-wider text-sm sm:text-base">
+            <span class="text-cyan-400">DEEP</span> <span class="text-neon-green">INSERT</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] tracking-[0.2em] text-slate-400 font-mono uppercase">
+            AI SOLUTIONS ARCHITECT
+          </div>
+        </div>
+      </a>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Toggle -->
+        <div class="flex items-center bg-navy-900 border border-slate-700/70 rounded-lg p-0.5 text-xs font-semibold">
+          <button id="langEnBtn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">EN</button>
+          <button id="langThBtn" onclick="setLanguage('th')" class="px-2.5 py-1 rounded-md bg-gradient-to-r from-cyan-400 to-neon-green text-navy-950 font-bold transition">TH</button>
+        </div>
+
+        <!-- GitHub Icon -->
+        <a href="https://github.com/deepinsert-ai" target="_blank" rel="noopener" aria-label="GitHub"
+           class="hidden sm:flex w-9 h-9 rounded-lg bg-navy-900 border border-slate-800 items-center justify-center text-slate-400 hover:text-white hover:border-slate-600 transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+
+        <!-- LinkedIn Icon -->
+        <a href="https://linkedin.com/in/ekdanai-k" target="_blank" rel="noopener" aria-label="LinkedIn"
+           class="hidden sm:flex w-9 h-9 rounded-lg bg-navy-900 border border-slate-800 items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-slate-600 transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+        </a>
+
+        <!-- Download Resume Button -->
+        <button onclick="openResumeModal()" class="btn-gradient px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span data-i18n="nav_resume">ดาวน์โหลดเรซูเม่</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-20">
+
+    <!-- ==================== 1. HERO SECTION ==================== -->
+    <section class="space-y-7">
+      <!-- Top Privacy Pill -->
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/40 text-emerald-400 text-xs font-medium">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span data-i18n="hero_badge">พัฒนาระบบ Agentic AI ที่ปกป้องข้อมูลความลับขององค์กร</span>
+      </div>
+
+      <!-- Signature Brand Card -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 max-w-xl flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 border-slate-700/60">
+        <!-- EK Glowing Box -->
+        <div class="relative shrink-0 w-24 h-24 rounded-2xl p-[1.5px] bg-gradient-to-br from-cyan-400 via-emerald-400 to-neon-green shadow-[0_0_20px_rgba(0,229,255,0.2)]">
+          <div class="w-full h-full rounded-[14px] bg-navy-900 flex flex-col items-center justify-center">
+            <span class="text-2xl font-extrabold text-cyan-300 tracking-wide">EK</span>
+            <span class="text-[9px] font-mono tracking-widest text-slate-400 mt-0.5">AI ARCHITECT</span>
+          </div>
+          <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-neon-green border-2 border-navy-950 shadow-[0_0_10px_#39ff14]"></span>
+        </div>
+
+        <!-- Quote & Title -->
+        <div class="space-y-1">
+          <p class="font-script text-3xl sm:text-4xl text-neon-green leading-none tracking-wide">
+            “Turn Data into Real Insights”
+          </p>
+          <p class="text-xs font-mono tracking-wider text-cyan-400 uppercase pt-1">
+            — AI SOLUTIONS ARCHITECT &amp; DESIGNER
+          </p>
+          <p class="text-xs text-slate-400 font-mono">
+            DEEP INSERT • Akedanai Kongwattananon
+          </p>
+        </div>
+      </div>
+
+      <!-- Name & Bio -->
+      <div class="space-y-3">
+        <p class="text-xs font-mono tracking-widest text-slate-400 uppercase">
+          เอกดนัย คงวัฒนานนท์ (AKEDANAI / EKDANAI KONGWATTANON)
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight" data-i18n="hero_name">
+          เอกดนัย คงวัฒนานนท์
+        </h1>
+        <h2 class="text-lg sm:text-xl font-bold text-gradient">
+          AI Systems Engineer | Agentic AI Solutions Architect
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed" data-i18n="hero_bio">
+          ออกแบบและพัฒนาระบบ AI ระดับ Production, Agentic Workflows และระบบที่เข้าใจบริบทงานจริง เพื่อแก้ปัญหาธุรกิจในองค์กร โดยข้อมูลความลับไม่รั่วไหลออกสู่ภายนอก
+        </p>
+      </div>
+
+      <!-- Specialized In -->
+      <div class="space-y-2.5">
+        <p class="text-xs font-mono uppercase tracking-wider text-slate-400" data-i18n="hero_spec">
+          ความเชี่ยวชาญหลัก (SPECIALIZED IN)
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1.5 rounded-lg bg-navy-900 border border-slate-700/80 text-xs font-mono text-slate-200"><span class="text-cyan-400 mr-1.5">•</span>Python</span>
+          <span class="px-3 py-1.5 rounded-lg bg-navy-900 border border-slate-700/80 text-xs font-mono text-slate-200"><span class="text-cyan-400 mr-1.5">•</span>FastAPI</span>
+          <span class="px-3 py-1.5 rounded-lg bg-navy-900 border border-slate-700/80 text-xs font-mono text-slate-200"><span class="text-cyan-400 mr-1.5">•</span>Agentic AI</span>
+          <span class="px-3 py-1.5 rounded-lg bg-navy-900 border border-slate-700/80 text-xs font-mono text-slate-200"><span class="text-cyan-400 mr-1.5">•</span>RAG</span>
+          <span class="px-3 py-1.5 rounded-lg bg-navy-900 border border-slate-700/80 text-xs font-mono text-slate-200"><span class="text-cyan-400 mr-1.5">•</span>LLM Integration</span>
+          <span class="px-3 py-1.5 rounded-lg bg-navy-900 border border-slate-700/80 text-xs font-mono text-slate-200"><span class="text-cyan-400 mr-1.5">•</span>System Design</span>
+        </div>
+      </div>
+
+      <!-- CTA Buttons -->
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a href="#projects" class="btn-gradient px-5 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
+          <span data-i18n="hero_cta_projects">ดูผลงานระบบ AI</span>
+          <span>→</span>
+        </a>
+        <button onclick="openResumeModal()" class="px-5 py-3 rounded-xl bg-navy-900 border border-slate-700 hover:border-slate-500 text-slate-200 text-sm font-semibold flex items-center gap-2 transition">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span data-i18n="nav_resume">ดาวน์โหลดเรซูเม่</span>
+        </button>
+        <a href="https://github.com/deepinsert-ai" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-navy-900 border border-slate-700 hover:border-slate-500 text-slate-200 text-sm font-semibold flex items-center gap-2 transition">
+          <svg class="w-4 h-4 text-slate-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span data-i18n="hero_cta_github">ดู GitHub</span>
+        </a>
+      </div>
+
+      <!-- Metrics Grid (2x2 on mobile/tablet, 4 cols on desktop) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+        <div class="glass-card rounded-2xl p-5 hover:border-emerald-500/40 transition">
+          <div class="text-2xl sm:text-3xl font-extrabold text-white">10+</div>
+          <div class="text-xs sm:text-sm font-bold text-neon-green mt-1.5" data-i18n="stat_1_title">โปรเจกต์ AI ที่พัฒนา</div>
+          <div class="text-xs text-slate-400 mt-1" data-i18n="stat_1_sub">ทั้งระบบ Production และต้นแบบใช้งานจริง</div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 hover:border-emerald-500/40 transition">
+          <div class="text-2xl sm:text-3xl font-extrabold text-white">20+</div>
+          <div class="text-xs sm:text-sm font-bold text-neon-green mt-1.5" data-i18n="stat_2_title">แบบสถาปัตยกรรมระบบ</div>
+          <div class="text-xs text-slate-400 mt-1" data-i18n="stat_2_sub">โครงสร้างระบบ Enterprise &amp; Agentic AI</div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 hover:border-emerald-500/40 transition">
+          <div class="text-2xl sm:text-3xl font-extrabold text-white">1</div>
+          <div class="text-xs sm:text-sm font-bold text-neon-green mt-1.5" data-i18n="stat_3_title">แพลตฟอร์ม AI หลัก</div>
+          <div class="text-xs text-slate-400 mt-1">DEEP INSERT CORE Orchestrator</div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 hover:border-emerald-500/40 transition">
+          <div class="text-2xl sm:text-3xl font-extrabold text-white">100%</div>
+          <div class="text-xs sm:text-sm font-bold text-neon-green mt-1.5" data-i18n="stat_4_title">ออกแบบระบบเองทั้งหมด</div>
+          <div class="text-xs text-slate-400 mt-1" data-i18n="stat_4_sub">ดูแลครบตั้งแต่โครงสร้างจนถึงโค้ด</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. INTERACTIVE REAL-TIME ARCHITECTURE DIAGRAM ==================== -->
+    <section id="architecture-live" class="glass-card rounded-3xl p-4 sm:p-6 space-y-5 border-slate-700/70">
+      <!-- Top Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-mono font-semibold text-slate-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-neon-green pulse-dot shadow-[0_0_10px_#39ff14]"></span>
+          <span>DEEP INSERT // <span data-i18n="diag_title">แผนผังการทำงานของระบบแบบเรียลไทม์</span></span>
+        </div>
+
+        <!-- Mode Selector + Simulate Button -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex bg-navy-950 border border-slate-800 rounded-xl p-1 text-xs">
+            <button id="modeLocalBtn" onclick="setSimMode('local')" class="px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/40 text-neon-green font-semibold transition">
+              ตรวจจับ PII + รันบน Local
+            </button>
+            <button id="modeCloudBtn" onclick="setSimMode('cloud')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 font-medium transition">
+              คัดกรองข้อมูลแล้ว + Cloud LLM
+            </button>
+          </div>
+
+          <button id="simulateBtn" onclick="runSimulation()" class="btn-gradient px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+            <span>▶</span>
+            <span data-i18n="diag_sim_btn">จำลองการทำงาน</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Diagram Canvas -->
+      <div class="diagram-grid relative rounded-2xl border border-slate-800/90 p-5 sm:p-8 overflow-x-auto">
+        <div class="min-w-[540px] max-w-2xl mx-auto relative py-2">
+          <!-- Vertical Feedback Loop on Right Side -->
+          <div class="hidden sm:flex flex-col items-center justify-between absolute right-0 top-7 bottom-7 w-14 pointer-events-none">
+            <div class="w-full h-full border-t border-r border-b border-dashed border-cyan-500/40 rounded-r-2xl relative">
+              <!-- Arrow pointing left to USER / CLIENT APP -->
+              <span class="absolute -left-2 -top-2 text-cyan-400 text-xs">◀</span>
+              <!-- Traveling Green Dot -->
+              <span id="feedbackPulseDot" class="w-2.5 h-2.5 rounded-full bg-neon-green shadow-[0_0_10px_#39ff14] absolute -right-[5px] top-1/3 transition-all duration-700"></span>
+              <!-- Vertical label -->
+              <span class="absolute -right-12 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] font-mono tracking-widest text-slate-500 whitespace-nowrap">
+                VERIFIED RESPONSE → USER
+              </span>
+            </div>
+          </div>
+
+          <!-- Flow Nodes Stack -->
+          <div class="flex flex-col items-center space-y-3 sm:pr-12">
+
+            <!-- Node 1: USER / CLIENT APP -->
+            <div id="node-user" onclick="selectNode('user')" class="arch-node w-64 text-center px-4 py-2.5 rounded-xl bg-navy-900/95 border border-slate-700/80">
+              <div class="text-xs font-bold tracking-wider text-white">USER / CLIENT APP</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Query + Session Token</div>
+            </div>
+
+            <div class="w-px h-4 bg-slate-600/80"></div>
+
+            <!-- Node 2: INTENT ANALYSIS -->
+            <div id="node-intent" onclick="selectNode('intent')" class="arch-node w-64 text-center px-4 py-2.5 rounded-xl bg-navy-900/95 border border-cyan-500/35">
+              <div class="text-xs font-bold tracking-wider text-white">INTENT ANALYSIS</div>
+              <div class="text-[11px] font-mono text-cyan-400 mt-0.5">Complexity &amp; Domain Triage</div>
+            </div>
+
+            <div class="w-px h-4 bg-slate-600/80"></div>
+
+            <!-- Node 3: PII DETECTION & GUARD -->
+            <div id="node-pii" onclick="selectNode('pii')" class="arch-node w-64 text-center px-4 py-2.5 rounded-xl bg-navy-900/95 border border-emerald-500/45">
+              <div class="text-xs font-bold tracking-wider text-white">PII DETECTION &amp; GUARD</div>
+              <div class="text-[11px] font-mono text-emerald-400 mt-0.5">Zero-Leakage Redaction Layer</div>
+            </div>
+
+            <div class="w-px h-4 bg-slate-600/80"></div>
+
+            <!-- Node 4: HYBRID AI ROUTER (Default Selected) -->
+            <div id="node-router" onclick="selectNode('router')" class="arch-node node-selected w-72 text-center px-5 py-3 rounded-xl bg-navy-900 border-2 border-neon-green">
+              <div class="text-xs sm:text-sm font-extrabold tracking-wider text-white">HYBRID AI ROUTER</div>
+              <div class="text-[11px] font-mono text-neon-green mt-0.5">Privacy • Latency • Cost Policy</div>
+            </div>
+
+            <!-- Branching Connectors SVG -->
+            <svg class="w-full max-w-lg h-8 overflow-visible" viewBox="0 0 480 32" fill="none">
+              <path d="M240 0 C240 16, 80 12, 80 32" stroke="#334155" stroke-width="1.5"/>
+              <path d="M240 0 L240 32" stroke="#334155" stroke-width="1.5"/>
+              <path d="M240 0 C240 16, 400 12, 400 32" stroke="#334155" stroke-width="1.5"/>
+              <circle cx="240" cy="8" r="3" fill="#39ff14"/>
+            </svg>
+
+            <!-- Node 5 Row: 3 Parallel Nodes -->
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xl">
+              <!-- LOCAL LLM -->
+              <div id="node-local" onclick="selectNode('local')" class="arch-node text-center px-3 py-3 rounded-xl bg-navy-900/95 border border-slate-700/80">
+                <div class="text-xs font-bold tracking-wider text-white">LOCAL LLM</div>
+                <div class="text-[10px] font-mono text-emerald-400 mt-1">Ollama • Air-Gapped</div>
+              </div>
+
+              <!-- MEMORY LOOP -->
+              <div id="node-memory" onclick="selectNode('memory')" class="arch-node text-center px-3 py-3 rounded-xl bg-navy-900/95 border border-slate-700/80">
+                <div class="text-xs font-bold tracking-wider text-white">MEMORY LOOP</div>
+                <div class="text-[10px] font-mono text-cyan-400 mt-1">Context State • SQLite</div>
+              </div>
+
+              <!-- CLOUD LLM -->
+              <div id="node-cloud" onclick="selectNode('cloud')" class="arch-node text-center px-3 py-3 rounded-xl bg-navy-900/95 border border-slate-700/80">
+                <div class="text-xs font-bold tracking-wider text-white">CLOUD LLM</div>
+                <div class="text-[10px] font-mono text-sky-400 mt-1">Gemini • Sanitized API</div>
+              </div>
+            </div>
+
+            <!-- Merging Connectors SVG -->
+            <svg class="w-full max-w-lg h-8 overflow-visible" viewBox="0 0 480 32" fill="none">
+              <path d="M80 0 C80 20, 240 16, 240 32" stroke="#334155" stroke-width="1.5"/>
+              <path d="M240 0 L240 32" stroke="#334155" stroke-width="1.5"/>
+              <path d="M400 0 C400 20, 240 16, 240 32" stroke="#334155" stroke-width="1.5"/>
+            </svg>
+
+            <!-- Node 6: VALIDATED RESPONSE -->
+            <div id="node-response" onclick="selectNode('response')" class="arch-node w-64 text-center px-4 py-2.5 rounded-xl bg-navy-900/95 border border-slate-700/80">
+              <div class="text-xs font-bold tracking-wider text-white">VALIDATED RESPONSE</div>
+              <div class="text-[11px] font-mono text-slate-400 mt-0.5">Pydantic Schema + HITL Audit</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Node Details Panel -->
+      <div id="nodeDetailCard" class="rounded-2xl bg-navy-950/90 border border-slate-800 p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="ndBadge" class="px-2.5 py-1 rounded-md bg-emerald-950/80 border border-emerald-500/35 text-neon-green text-xs font-semibold">
+            ตัวคุมเส้นทางตามนโยบาย (Policy-Driven Orchestrator)
+          </span>
+          <h3 id="ndTitle" class="text-sm sm:text-base font-bold text-white">
+            Hybrid AI Router (ตัวจัดเส้นทาง AI อัจฉริยะ)
+          </h3>
+        </div>
+        <div id="ndTech" class="text-xs font-mono text-cyan-400">
+          Python Policy Engine • Dynamic Fallback
+        </div>
+        <p id="ndDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          ส่งงานความลับสูงไปรันบน Local Ollama ในเครื่อง ดึงความจำต่อเนื่องจาก Memory Loop และส่งงานวิเคราะห์ซับซ้อนที่คัดกรองแล้วไปที่ Cloud LLM
+        </p>
+        <div class="flex items-start gap-2 text-xs sm:text-sm text-emerald-400 font-medium pt-0.5">
+          <span class="mt-0.5">✓</span>
+          <span id="ndImpact">ผลลัพธ์ทางธุรกิจ: ช่วยลดค่าใช้จ่าย API ได้สูงสุด 60% โดยยังได้ความแม่นยำและความปลอดภัยระดับองค์กร</span>
+        </div>
+        <p class="text-[11px] text-slate-500 pt-1">
+          คำแนะนำ: คลิกที่แต่ละกล่อง (Node) ในแผนผังเพื่อดูหน้าที่การทำงานในระบบจริง
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FEATURED PROJECTS ==================== -->
+    <section id="projects" class="space-y-7">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2 max-w-xl">
+          <div class="text-xs font-mono text-neon-green font-semibold">
+            &gt;_ <span data-i18n="proj_eyebrow">ระบบใช้งานจริงและผลงานเชิงวิศวกรรม</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white" data-i18n="proj_heading">
+            ผลงานระบบ AI ที่โดดเด่น (Featured Projects)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            ไม่ใช่แค่ Chatbot ถาม-ตอบทั่วไป แต่เป็นแพลตฟอร์มคุมระบบ AI ครบวงจร ระบบจัดการความจำ และเวิร์กโฟลว์สำหรับองค์กร คลิกที่แต่ละโปรเจกต์เพื่อดูวิธีออกแบบและผลลัพธ์ทางธุรกิจ
+          </p>
+        </div>
+
+        <!-- Filter Pills -->
+        <div id="projectFilters" class="flex flex-wrap gap-2">
+          <button onclick="filterProjects('all', this)" class="proj-filter-btn btn-gradient px-3.5 py-1.5 rounded-lg text-xs font-bold">ทั้งหมด</button>
+          <button onclick="filterProjects('AI Platform', this)" class="proj-filter-btn px-3.5 py-1.5 rounded-lg bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-medium transition">AI Platform</button>
+          <button onclick="filterProjects('AI Architecture', this)" class="proj-filter-btn px-3.5 py-1.5 rounded-lg bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-medium transition">AI Architecture</button>
+          <button onclick="filterProjects('Learning Platform', this)" class="proj-filter-btn px-3.5 py-1.5 rounded-lg bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-medium transition">Learning Platform</button>
+          <button onclick="filterProjects('Financial AI', this)" class="proj-filter-btn px-3.5 py-1.5 rounded-lg bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-medium transition">Financial AI</button>
+          <button onclick="filterProjects('Legal AI', this)" class="proj-filter-btn px-3.5 py-1.5 rounded-lg bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-medium transition">Legal AI</button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- Project 1: DEEP INSERT CORE (Full Width Flagship) -->
+        <article data-category="AI Platform" class="project-card md:col-span-2 glass-card-highlight rounded-2xl p-6 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-md bg-emerald-950/90 border border-emerald-500/40 text-neon-green text-xs font-semibold">AI Platform</span>
+            <span class="text-xs font-semibold text-cyan-400 flex items-center gap-1">✦ ระบบหลัก (Flagship)</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white">DEEP INSERT CORE</h3>
+            <p class="text-xs sm:text-sm font-medium text-cyan-400">แพลตฟอร์มบริหารจัดการ AI ระดับองค์กรที่เน้นความปลอดภัยของข้อมูล</p>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+              ระบบ AI Orchestration ระดับ Production ที่สร้างมาแก้ 3 ปัญหาใหญ่ขององค์กร คือ ข้อมูลรั่วไหล ค่า API บานปลาย และคำตอบที่เอาไปใช้งานต่อไม่ได้ โดยระบบจะคัดกรอง PII ก่อนเลือกส่งงานไปยัง Local Ollama หรือ Cloud Gemini แล้วบังคับรูปแบบคำตอบด้วย Pydantic
+            </p>
+          </div>
+
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-300">
+            <li class="flex items-start gap-2"><span class="text-neon-green mt-0.5">✓</span><span>Hybrid Local + Cloud LLM Routing (สลับใช้โมเดลในเครื่องและคลาวด์อัตโนมัติ)</span></li>
+            <li class="flex items-start gap-2"><span class="text-neon-green mt-0.5">✓</span><span>Context Loop Framework Integration (จัดการบริบทต่อเนื่องไม่หลุดประเด็น)</span></li>
+            <li class="flex items-start gap-2"><span class="text-neon-green mt-0.5">✓</span><span>Isolated Session Memory Engine (แยกความจำของผู้ใช้แต่ละคนออกจากกัน)</span></li>
+            <li class="flex items-start gap-2"><span class="text-neon-green mt-0.5">✓</span><span>Real-Time PII Detection &amp; Masking (ตรวจจับและซ่อนข้อมูลลับทันที)</span></li>
+            <li class="flex items-start gap-2"><span class="text-neon-green mt-0.5">✓</span><span>Human-in-the-Loop Escalation Gates (ส่งให้คนอนุมัติเมื่อเจอเคสเสี่ยง)</span></li>
+            <li class="flex items-start gap-2"><span class="text-neon-green mt-0.5">✓</span><span>Strict Pydantic Structured Output Validation (บังคับผลลัพธ์เป็น JSON ที่ถูกต้อง 100%)</span></li>
+          </ul>
+
+          <div class="rounded-xl bg-navy-950/85 border border-slate-800 p-4 space-y-1">
+            <div class="text-[11px] font-mono font-bold text-neon-green uppercase">ผลลัพธ์ทางธุรกิจ (BUSINESS IMPACT)</div>
+            <p class="text-xs sm:text-sm text-slate-300">
+              ช่วยให้องค์กรที่เข้มงวดเรื่องความลับกล้าใช้ AI ในงานจริง ป้องกันข้อมูลลูกค้าหลุดออกนอกบริษัท ลดค่า Token และได้ผลลัพธ์ JSON ที่เชื่อมต่อระบบหลังบ้านได้ทันที
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-md bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Python</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">FastAPI</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Ollama</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Gemini</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Pydantic</span>
+              <span class="px-2.5 py-1 rounded-md bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">SQLite</span>
+            </div>
+            <button onclick="openProjectModal('core')" class="text-xs font-bold text-cyan-400 hover:text-neon-green transition">ดูโครงสร้างระบบ &gt;</button>
+          </div>
+        </article>
+
+        <!-- Project 2: Context Loop Framework -->
+        <article data-category="AI Architecture" class="project-card glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-cyan-500/40 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-md bg-emerald-950/80 border border-emerald-500/35 text-neon-green text-xs font-semibold">AI Architecture</span>
+              <span class="text-xs font-semibold text-cyan-400">✦ ระบบหลัก (Flagship)</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Context Loop Framework</h3>
+              <p class="text-xs font-medium text-cyan-400">สถาปัตยกรรมจัดการความจำและบริบทสำหรับระบบ AI ที่ทำงานต่อเนื่อง</p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                เฟรมเวิร์กจัดการสถานะและความจำ ที่ช่วยให้ LLM จดจำบริบทงานข้ามขั้นตอนได้อย่างแม่นยำ ตรวจสอบย้อนหลังได้ และไม่ปะปนกับข้อมูลของผู้ใช้งานคนอื่น
+              </p>
+            </div>
+
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Strict Multi-Tenant Session Isolation (แยกข้อมูลระหว่างผู้ใช้งานอย่างเด็ดขาด)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Deterministic Finite State Management (ควบคุมลำดับสถานะงานอย่างแม่นยำ)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Persistent Context Checkpointing (บันทึกจุดพักงานและบริบทลงฐานข้อมูล)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Cross-Turn Memory Synchronization (อัปเดตความจำสำคัญข้ามรอบการสนทนา)</span></li>
+            </ul>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-xl bg-navy-950/85 border border-slate-800 p-3.5 space-y-1">
+              <div class="text-[10px] font-mono font-bold text-neon-green uppercase">ผลลัพธ์ทางธุรกิจ (BUSINESS IMPACT)</div>
+              <p class="text-xs text-slate-300">แก้ปัญหาการยัดประวัติแชทยาวๆ จน AI สับสนและเปลือง Token พร้อมป้องกันข้อมูลข้ามเซสชันระหว่างพนักงานในองค์กร</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Python</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">JSON Schema</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">FastAPI</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">SQLite</span>
+              </div>
+              <button onclick="openProjectModal('context')" class="text-xs font-bold text-cyan-400 hover:text-neon-green transition">ดูโครงสร้างระบบ &gt;</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3: NCP-AAI Learning Hub -->
+        <article data-category="Learning Platform" class="project-card glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-cyan-500/40 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-md bg-emerald-950/80 border border-emerald-500/35 text-neon-green text-xs font-semibold">Learning Platform</span>
+              <span class="text-xs font-semibold text-cyan-400">✦ ระบบหลัก (Flagship)</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">NCP-AAI Learning Hub</h3>
+              <p class="text-xs font-medium text-cyan-400">แพลตฟอร์มฝึกฝนและเตรียมสอบรับรองสถาปัตยกรรม Agentic AI</p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                เว็บแอปพลิเคชันแบบ Full-stack สำหรับวิศวกร AI ที่เตรียมสอบ NVIDIA-Certified Professional: Agentic AI (NCP-AAI) มาพร้อมข้อสอบจำลองแนววิเคราะห์ระบบจริงและแดชบอร์ดวัดจุดอ่อน-จุดแข็ง
+              </p>
+            </div>
+
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Scenario-Based Architecture Mock Exams (ข้อสอบจำลองเชิงออกแบบสถาปัตยกรรม)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Spaced-Repetition Technical Flashcards (การ์ดทบทวนเนื้อหาตามรอบความจำ)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Active Recall Assessment Engine (ระบบทดสอบความเข้าใจเชิงลึก)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Granular Domain Progress Tracking (วัดผลความแม่นยำแยกตามหมวดวิชา)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Interactive Readiness Learning Dashboard (แดชบอร์ดประเมินความพร้อมก่อนสอบจริง)</span></li>
+            </ul>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-xl bg-navy-950/85 border border-slate-800 p-3.5 space-y-1">
+              <div class="text-[10px] font-mono font-bold text-neon-green uppercase">ผลลัพธ์ทางธุรกิจ (BUSINESS IMPACT)</div>
+              <p class="text-xs text-slate-300">ช่วยให้ทีมวิศวกรเรียนรู้การออกแบบ Agentic AI, ระบบความจำ และการประเมินผลโมเดลได้เร็วขึ้นและวัดผลได้ชัดเจน</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">React</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">TypeScript</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">FastAPI</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Python</span>
+              </div>
+              <button onclick="openProjectModal('ncp')" class="text-xs font-bold text-cyan-400 hover:text-neon-green transition">ดูโครงสร้างระบบ &gt;</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 4: Agentic Financial Intelligence -->
+        <article data-category="Financial AI" class="project-card glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-cyan-500/40 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-md bg-emerald-950/80 border border-emerald-500/35 text-neon-green text-xs font-semibold">Financial AI</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Agentic Financial Intelligence</h3>
+              <p class="text-xs font-medium text-cyan-400">ระบบ Multi-Agent ช่วยวิเคราะห์งบการเงินและประเมินความเสี่ยงอัตโนมัติ</p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                เวิร์กโฟลว์ AI ที่ช่วยดึงข้อมูลรายงานการเงิน ตรวจหาตัวเลขที่ผิดปกติ ประเมินระดับความเสี่ยง และสรุปรายงานสำหรับผู้บริหาร โดยมีจุดให้คนตรวจสอบก่อนอนุมัติ
+              </p>
+            </div>
+
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Automated Financial Ratio &amp; Variance Analysis (คำนวณอัตราส่วนและหาจุดผิดปกติอัตโนมัติ)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Multi-Factor Risk Scoring &amp; Alerting (ประเมินคะแนนความเสี่ยงและแจ้งเตือน)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Executive Business Insights Synthesis (สรุปประเด็นสำคัญให้อ่านง่ายสำหรับผู้บริหาร)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>End-to-End Report Workflow Automation (จัดทำรายงานอัตโนมัติตั้งแต่ต้นจนจบ)</span></li>
+            </ul>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-xl bg-navy-950/85 border border-slate-800 p-3.5 space-y-1">
+              <div class="text-[10px] font-mono font-bold text-neon-green uppercase">ผลลัพธ์ทางธุรกิจ (BUSINESS IMPACT)</div>
+              <p class="text-xs text-slate-300">ลดเวลาตรวจรายงานการเงินจากหลายวันเหลือไม่กี่นาที โดยตัวเลขทุกจุดมีแหล่งอ้างอิงตรวจสอบได้และมีคนคอยอนุมัติขั้นสุดท้าย</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Python</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">FastAPI</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Pydantic</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">RAG</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Gemini</span>
+              </div>
+              <button onclick="openProjectModal('finance')" class="text-xs font-bold text-cyan-400 hover:text-neon-green transition">ดูโครงสร้างระบบ &gt;</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 5: Legal Intelligence Assistant -->
+        <article data-category="Legal AI" class="project-card glass-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-cyan-500/40 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-md bg-emerald-950/80 border border-emerald-500/35 text-neon-green text-xs font-semibold">Legal AI</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Legal Intelligence Assistant</h3>
+              <p class="text-xs font-medium text-cyan-400">ผู้ช่วยตรวจสัญญาและข้อกฎหมายที่ประมวลผลในเครื่อง 100%</p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+                ระบบวิเคราะห์เอกสารสัญญาที่ใช้ Local LLM ร่วมกับ Hybrid RAG เพื่อช่วยตรวจหาข้อสัญญาที่เสียเปรียบและเช็กความถูกต้องตามระเบียบ โดยเอกสารลับไม่ถูกส่งขึ้นคลาวด์
+              </p>
+            </div>
+
+            <ul class="space-y-2 text-xs text-slate-300">
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Citation-Grounded Legal Research (ค้นหาข้อกฎหมายพร้อมอ้างอิงมาตราและย่อหน้า)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Automated Clause &amp; Liability Review (ช่วยตรวจจุดเสี่ยงและภาระผูกพันในสัญญา)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Policy &amp; Regulatory Compliance Support (เช็กความสอดคล้องกับนโยบายบริษัท)</span></li>
+              <li class="flex items-start gap-2"><span class="text-neon-green">✓</span><span>Local PII &amp; Counterparty Redaction (ซ่อนชื่อคู่สัญญาและข้อมูลลับในเครื่อง)</span></li>
+            </ul>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-xl bg-navy-950/85 border border-slate-800 p-3.5 space-y-1">
+              <div class="text-[10px] font-mono font-bold text-neon-green uppercase">ผลลัพธ์ทางธุรกิจ (BUSINESS IMPACT)</div>
+              <p class="text-xs text-slate-300">ช่วยให้ทีมกฎหมายคัดกรองสัญญาได้เร็วขึ้นหลายเท่า โดยไม่ละเมิดข้อตกลงรักษาความลับ (NDA) ของลูกค้าและบริษัท</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Python</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">FastAPI</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">Ollama</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">RAG</span>
+                <span class="px-2 py-0.5 rounded bg-navy-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">SQLite</span>
+              </div>
+              <button onclick="openProjectModal('legal')" class="text-xs font-bold text-cyan-400 hover:text-neon-green transition">ดูโครงสร้างระบบ &gt;</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ==================== 4. CORE ENGINEERING STACK ==================== -->
+    <section id="skills" class="space-y-7">
+      <div class="space-y-2">
+        <div class="text-xs font-mono text-cyan-400 font-semibold uppercase tracking-wider">
+          ❖ ทักษะหลักทางวิศวกรรม (CORE ENGINEERING STACK)
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          ทักษะเทคนิคและความเชี่ยวชาญด้านระบบ
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-3xl">
+          ชุดเครื่องมือและเทคโนโลยีที่เน้นการนำไปรันจริงระดับ Production ตั้งแต่การคุม Agent, โมเดล Local/Cloud LLM, ระบบ Python API ไปจนถึงระบบความปลอดภัยของ AI
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- AI & LLM Systems -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-950/80 border border-emerald-500/35 flex items-center justify-center text-neon-green">✦</div>
+            <h3 class="font-bold text-white text-base">AI &amp; LLM Systems</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Agentic AI</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">RAG Pipelines</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Context Engineering</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Memory Systems</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Prompt Engineering</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">LLM Integration</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Ollama (Local LLMs)</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Google Gemini</span>
+          </div>
+        </div>
+
+        <!-- Backend Engineering -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-950/80 border border-emerald-500/35 flex items-center justify-center text-neon-green">▤</div>
+            <h3 class="font-bold text-white text-base">Backend Engineering</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Python</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">FastAPI</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">REST APIs</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Pydantic</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">SQLite</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">JSON Schema</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Async Concurrency</span>
+          </div>
+        </div>
+
+        <!-- System Architecture -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-950/80 border border-emerald-500/35 flex items-center justify-center text-neon-green">⧉</div>
+            <h3 class="font-bold text-white text-base">System Architecture</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">System Design</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">AI Orchestration</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">State Management</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Hybrid LLM Routing</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">AI Governance</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Human-in-the-Loop</span>
+          </div>
+        </div>
+
+        <!-- DevOps & Engineering Tools -->
+        <div class="glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-emerald-950/80 border border-emerald-500/35 flex items-center justify-center text-neon-green font-mono text-xs">&gt;_</div>
+            <h3 class="font-bold text-white text-base">DevOps &amp; Engineering Tools</h3>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Git</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">GitHub</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">VS Code</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Docker</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Postman</span>
+            <span class="px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 text-xs font-mono text-slate-300">Linux CLI</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. ENTERPRISE SOLUTIONS ==================== -->
+    <section id="solutions" class="space-y-7">
+      <div class="space-y-2">
+        <div class="text-xs font-mono text-neon-green font-semibold uppercase tracking-wider">
+          ⚡ โซลูชัน AI สำหรับองค์กร (ENTERPRISE SOLUTIONS)
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          ระบบ AI ที่ผมสามารถออกแบบและสร้างให้ทีมของคุณ
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400">
+          เน้นสร้างระบบ AI ที่ใช้งานได้จริง คุ้มค่า ปลอดภัย และเชื่อมต่อเข้ากับระบบเดิมของบริษัทได้ทันที
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 9 Solution Cards -->
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">🤖</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">AI Chatbots &amp; Copilots</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ระบบแชทบอทที่ตอบคำถามจากข้อมูลจริงของบริษัท พร้อมระบบป้องกันไม่ให้ AI ตอบมั่ว (Hallucination)</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">👥</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">Internal AI Assistants</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ผู้ช่วย AI ภายในองค์กรที่แบ่งสิทธิ์ตามตำแหน่งงาน เชื่อมต่อกับคู่มือทำงาน (SOP) และฐานข้อมูลภายใน</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">🗄️</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">Production RAG Systems</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ระบบค้นหาข้อมูลแบบ Hybrid (Semantic + Keyword) ที่แบ่งข้อมูลอย่างแม่นยำพร้อมแสดงแหล่งอ้างอิงชัดเจน</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">🔍</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">Knowledge Base Search</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ระบบค้นหาความรู้ด้วยภาษาคนทั่วไป ครอบคลุมทั้งไฟล์ PDF คู่มือเทคนิค และเอกสารที่กระจัดกระจาย</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">⚙️</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">Agentic AI Workflows</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ระบบ AI ที่ทำงานหลายขั้นตอนได้เอง เรียกใช้เครื่องมือภายนอก จำสถานะงาน และตรวจสอบความถูกต้องก่อนส่งผล</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">📄</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">Document Intelligence Systems</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ระบบอ่านและดึงข้อมูลจากสัญญา ใบแจ้งหนี้ และรายงานต่างๆ แปลงเป็นข้อมูลมีโครงสร้างพร้อมใช้งานต่อ</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">⚡</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">Enterprise Automation</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ระบบทำงานอัตโนมัติที่ช่วยลดงานคีย์ข้อมูลซ้ำซ้อน และงานคัดกรองเอกสารของพนักงาน</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green font-mono text-xs">&lt;/&gt;</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">Custom AI Applications</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">พัฒนาแอปพลิเคชัน AI เฉพาะทางที่ออกแบบให้ตรงกับกระบวนการทำงานและกฎระเบียบของแต่ละองค์กร</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 flex items-start gap-4 hover:border-emerald-500/40 transition">
+          <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green">🔗</div>
+          <div class="space-y-1">
+            <h3 class="font-bold text-white text-sm">API Integrations</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">สร้าง FastAPI Microservices เพื่อเชื่อมโมเดล AI เข้ากับระบบ CRM, ERP และฐานข้อมูล SQL เดิมของบริษัท</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ARCHITECTURE HIGHLIGHTS (SYSTEM DESIGN BLUEPRINTS) ==================== -->
+    <section id="blueprints" class="space-y-7">
+      <div class="space-y-2">
+        <div class="text-xs font-mono text-cyan-400 font-semibold uppercase tracking-wider">
+          ◫ พิมพ์เขียวการออกแบบระบบ (SYSTEM DESIGN BLUEPRINTS)
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+          จุดเด่นด้านสถาปัตยกรรมระบบ (Architecture Highlights)
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-3xl">
+          แนวทางการออกแบบระบบเพื่อแก้ปัญหาคอขวดสำคัญของงาน AI ทั้งเรื่องความแม่นยำ ความลับข้อมูล การจำบริบท และการให้คนช่วยตรวจสอบ
+        </p>
+      </div>
+
+      <!-- Blueprint Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="selectBlueprint('contextLoop', this)" class="bp-tab-btn btn-gradient px-4 py-2 rounded-xl text-xs font-bold">Context Loop Framework</button>
+        <button onclick="selectBlueprint('hybridRouting', this)" class="bp-tab-btn px-4 py-2 rounded-xl bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-semibold transition">Hybrid LLM Routing</button>
+        <button onclick="selectBlueprint('sessionMemory', this)" class="bp-tab-btn px-4 py-2 rounded-xl bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-semibold transition">Session Memory Architecture</button>
+        <button onclick="selectBlueprint('governance', this)" class="bp-tab-btn px-4 py-2 rounded-xl bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-semibold transition">AI Governance Layer</button>
+        <button onclick="selectBlueprint('hitl', this)" class="bp-tab-btn px-4 py-2 rounded-xl bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-semibold transition">Human-in-the-Loop Process</button>
+      </div>
+
+      <!-- Blueprint Detail Card -->
+      <div class="glass-card rounded-3xl p-6 space-y-5">
+        <div class="space-y-2">
+          <span id="bpBadge" class="inline-block px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/35 text-cyan-400 text-xs font-semibold">
+            สถาปัตยกรรมหน่วยความจำ
+          </span>
+          <h3 id="bpTitle" class="text-xl sm:text-2xl font-extrabold text-white">
+            Context Loop Framework
+          </h3>
+        </div>
+
+        <!-- Mini Blueprint SVG Diagram -->
+        <div id="bpDiagramContainer" class="rounded-2xl bg-navy-950 border border-slate-800 p-6 flex items-center justify-center overflow-x-auto">
+          <!-- Injected dynamically via JS -->
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="space-y-1">
+          <div class="text-xs text-slate-400">เทคโนโลยีที่ใช้พัฒนา</div>
+          <div id="bpTech" class="text-xs sm:text-sm font-mono font-semibold text-neon-green">
+            Python • FastAPI • SQLite • JSON Schema
+          </div>
+        </div>
+
+        <!-- Problem / Design Decision / Impact -->
+        <div class="space-y-3">
+          <div class="rounded-xl bg-navy-950/90 border border-slate-800 p-4 space-y-1">
+            <div class="text-[11px] font-mono font-bold text-rose-400 uppercase">ปัญหาที่พบ (PROBLEM)</div>
+            <p id="bpProblem" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-navy-950/90 border border-slate-800 p-4 space-y-1">
+            <div class="text-[11px] font-mono font-bold text-cyan-400 uppercase">แนวทางออกแบบสถาปัตยกรรม (DESIGN DECISION)</div>
+            <p id="bpDecision" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-emerald-950/45 border border-emerald-500/40 p-4 space-y-1">
+            <div class="text-[11px] font-mono font-bold text-neon-green uppercase">ผลลัพธ์ทางธุรกิจและวิศวกรรม (IMPACT)</div>
+            <p id="bpImpact" class="text-xs sm:text-sm text-emerald-100 font-medium leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. EXPERIENCE & CAREER JOURNEY ==================== -->
+    <section id="experience" class="space-y-14">
+      <!-- Current Experience -->
+      <div class="space-y-6">
+        <div class="space-y-1.5">
+          <div class="text-xs font-mono text-neon-green font-semibold">💼 ประสบการณ์การทำงานปัจจุบัน</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">ประสบการณ์ (Experience)</h2>
+        </div>
+
+        <div class="glass-card-highlight rounded-2xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-neon-green text-xs font-bold">2025 – ปัจจุบัน</span>
+            <span class="text-xs font-mono font-bold text-cyan-400 tracking-wider">DEEP INSERT</span>
+          </div>
+
+          <div class="space-y-1">
+            <h3 class="text-xl font-extrabold text-white">Independent AI Systems Developer</h3>
+            <p class="text-xs sm:text-sm font-mono text-cyan-400">Agentic AI Orchestration • Privacy-First Systems Architecture</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs text-slate-400">หน้าที่รับผิดชอบหลักด้านวิศวกรรม</div>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
+              <li class="flex items-start gap-2.5"><span class="text-neon-green">✓</span><span>ออกแบบและวางโครงสร้างแพลตฟอร์ม DEEP INSERT CORE</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-neon-green">✓</span><span>พัฒนาแพลตฟอร์มการเรียนรู้และประเมินทักษะ AI แบบ Full-Stack (NCP-AAI)</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-neon-green">✓</span><span>พัฒนาเวิร์กโฟลว์ Agentic AI หลายขั้นตอนพร้อมจุดตรวจสอบโดยมนุษย์ (HITL)</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-neon-green">✓</span><span>พัฒนาระบบ Hybrid RAG ที่เน้นความถูกต้องและระบุแหล่งอ้างอิงชัดเจน</span></li>
+              <li class="flex items-start gap-2.5"><span class="text-neon-green">✓</span><span>สร้างและทดสอบต้นแบบระบบ AI ระดับองค์กรที่พร้อมนำไปใช้งานจริง</span></li>
+            </ul>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80 space-y-2">
+            <div class="text-xs text-slate-400">ระบบที่พัฒนาและส่งมอบ</div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-3 py-1 rounded-lg bg-navy-950 border border-slate-700 text-xs font-mono text-emerald-300">DEEP INSERT CORE</span>
+              <span class="px-3 py-1 rounded-lg bg-navy-950 border border-slate-700 text-xs font-mono text-emerald-300">Context Loop Framework</span>
+              <span class="px-3 py-1 rounded-lg bg-navy-950 border border-slate-700 text-xs font-mono text-emerald-300">NCP-AAI Learning Hub</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Career Journey -->
+      <div class="space-y-6">
+        <div class="space-y-2">
+          <div class="text-xs font-mono text-cyan-400 font-semibold">↗ ทำไมพื้นฐานประสบการณ์นี้จึงเป็นจุดแข็ง</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">เส้นทางสายอาชีพ (Career Journey)</h2>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-3xl">
+            การเติบโตจากงานบริหารปฏิบัติการธุรกิจจริง มาสู่การเป็นสถาปนิกโซลูชัน Agentic AI ทำให้เข้าใจทั้งโจทย์หน้างานและวิธีออกแบบระบบให้ใช้งานได้จริง
+          </p>
+        </div>
+
+        <!-- 5 Stepped Cards -->
+        <div class="space-y-3">
+          <!-- Step 01 -->
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="px-2 py-0.5 rounded bg-navy-950 border border-slate-700 text-cyan-400 font-mono text-xs font-bold">01</span>
+                <h3 class="font-bold text-white text-sm sm:text-base">Business Operations (การบริหารปฏิบัติการธุรกิจ)</h3>
+              </div>
+              <span class="text-xs text-slate-400">พื้นฐานความเข้าใจธุรกิจ</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">คลุกคลีกับกระบวนการทำงานจริงหน้างาน การบริหารต้นทุนและกำไร (P&amp;L) มองเห็นจุดคอขวดของงาน และการบริหารทีมข้ามแผนก</p>
+            <p class="text-xs text-neon-green font-medium">→ ข้อได้เปรียบในการออกแบบระบบ AI: ทำให้มั่นใจว่าระบบ AI ที่สร้างขึ้นแก้ปัญหาคอขวดและสร้างความคุ้มค่าทางธุรกิจได้จริง ไม่ใช่แค่ทำโชว์เทคโนโลยี</p>
+          </div>
+
+          <div class="text-center text-cyan-500/60 text-xs">↓</div>
+
+          <!-- Step 02 -->
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="px-2 py-0.5 rounded bg-navy-950 border border-slate-700 text-cyan-400 font-mono text-xs font-bold">02</span>
+                <h3 class="font-bold text-white text-sm sm:text-base">Technology Systems (ระบบเทคโนโลยีสารสนเทศ)</h3>
+              </div>
+              <span class="text-xs text-slate-400">โครงสร้างพื้นฐานและการเชื่อมต่อ</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">วางระบบและดูแลซอฟต์แวร์องค์กร เวิร์กโฟลว์ ERP/CRM และโครงสร้างพื้นฐานดิจิทัลให้ทำงานได้อย่างเสถียร</p>
+            <p class="text-xs text-neon-green font-medium">→ ข้อได้เปรียบในการออกแบบระบบ AI: ออกแบบบริการ AI ให้เชื่อมต่อเข้ากับระบบเดิมและระบบคลาวด์ของบริษัทได้อย่างราบรื่น</p>
+          </div>
+
+          <div class="text-center text-cyan-500/60 text-xs">↓</div>
+
+          <!-- Step 03 -->
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="px-2 py-0.5 rounded bg-navy-950 border border-slate-700 text-cyan-400 font-mono text-xs font-bold">03</span>
+                <h3 class="font-bold text-white text-sm sm:text-base">Data Analytics (การวิเคราะห์ข้อมูลเพื่อการตัดสินใจ)</h3>
+              </div>
+              <span class="text-xs text-slate-400">การเปลี่ยนข้อมูลเป็นข้อมูลเชิงลึก</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">แปลงข้อมูลการดำเนินงานและการเงินให้เป็นตัวชี้วัด KPI โมเดลคาดการณ์ และข้อมูลประกอบการตัดสินใจของผู้บริหาร</p>
+            <p class="text-xs text-neon-green font-medium">→ ข้อได้เปรียบในการออกแบบระบบ AI: วางมาตรฐานคุณภาพข้อมูล เกณฑ์วัดผล และการตรวจสอบความถูกต้องให้กับระบบ RAG และ LLM</p>
+          </div>
+
+          <div class="text-center text-cyan-500/60 text-xs">↓</div>
+
+          <!-- Step 04 -->
+          <div class="glass-card rounded-2xl p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="px-2 py-0.5 rounded bg-navy-950 border border-slate-700 text-cyan-400 font-mono text-xs font-bold">04</span>
+                <h3 class="font-bold text-white text-sm sm:text-base">AI Engineering (วิศวกรรมระบบ AI)</h3>
+              </div>
+              <span class="text-xs text-slate-400">การพัฒนาสู่ระบบใช้งานจริง</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300">เขียนโค้ด Backend ด้วย Python และ FastAPI เชื่อมต่อ Local/Cloud LLM สร้างตัวกรอง PII และระบบตรวจสอบโครงสร้างผลลัพธ์</p>
+            <p class="text-xs text-neon-green font-medium">→ ข้อได้เปรียบในการออกแบบระบบ AI: พัฒนาโค้ดที่เป็นระบบ ยืดหยุ่น พร้อมรันจริง ตอบสนองไว และผลลัพธ์แม่นยำ</p>
+          </div>
+
+          <div class="text-center text-neon-green/80 text-xs">↓</div>
+
+          <!-- Step 05 (Highlighted) -->
+          <div class="glass-card-highlight rounded-2xl p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="px-2.5 py-0.5 rounded btn-gradient font-mono text-xs font-extrabold">05</span>
+                <h3 class="font-bold text-white text-sm sm:text-base">Agentic AI Solutions Architecture</h3>
+              </div>
+              <span class="text-xs font-mono text-neon-green font-semibold">เป้าหมายหลักปัจจุบัน (DEEP INSERT)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200">ออกแบบแพลตฟอร์ม Multi-Agent ที่ปกป้องข้อมูลความลับ ระบบสลับโมเดล Hybrid Routing และระบบ Human-in-the-Loop</p>
+            <p class="text-xs text-neon-green font-medium">→ ข้อได้เปรียบในการออกแบบระบบ AI: เชื่อมโจทย์ของผู้บริหารเข้ากับการออกแบบระบบเชิงลึก เพื่อสร้าง AI องค์กรที่เชื่อถือได้จริง</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. CONTACT SECTION ==================== -->
+    <section id="contact" class="glass-card rounded-3xl p-6 sm:p-10 space-y-8 border-slate-700/70">
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-neon-green text-xs font-semibold">
+          <span>✦</span>
+          <span>เปิดรับโอกาสงานประจำตำแหน่ง AI Systems Engineer / Agentic AI Architect</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
+          มาร่วมสร้างระบบ AI ที่ใช้งานได้จริง
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+          หากทีมของคุณกำลังมองหา AI Systems Engineer, Agentic AI Solutions Architect หรือคนวางโครงสร้างระบบ LLM ที่เน้นความปลอดภัยและความแม่นยำ ยินดีร่วมพูดคุยและแลกเปลี่ยนแนวทางครับ
+        </p>
+
+        <!-- Direct Contact Links -->
+        <div class="space-y-2.5 pt-2">
+          <a href="mailto:contact@deepinsert.ai" class="flex items-center gap-3 text-sm text-slate-200 hover:text-neon-green transition w-fit">
+            <span class="w-8 h-8 rounded-lg bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green text-xs">✉</span>
+            <span class="font-mono text-xs sm:text-sm">contact@deepinsert.ai</span>
+          </a>
+          <a href="https://linkedin.com/in/ekdanai-k" target="_blank" rel="noopener" class="flex items-center gap-3 text-sm text-slate-200 hover:text-cyan-400 transition w-fit">
+            <span class="w-8 h-8 rounded-lg bg-cyan-950/70 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xs font-bold">in</span>
+            <span class="font-mono text-xs sm:text-sm">linkedin.com/in/ekdanai-k</span>
+          </a>
+          <a href="https://github.com/deepinsert-ai" target="_blank" rel="noopener" class="flex items-center gap-3 text-sm text-slate-200 hover:text-neon-green transition w-fit">
+            <span class="w-8 h-8 rounded-lg bg-emerald-950/70 border border-emerald-500/30 flex items-center justify-center text-neon-green text-xs font-mono">&lt;/&gt;</span>
+            <span class="font-mono text-xs sm:text-sm">github.com/deepinsert-ai</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Contact Form Card -->
+      <form id="contactForm" onsubmit="handleContactSubmit(event)" class="rounded-2xl bg-navy-950/85 border border-slate-800 p-5 sm:p-7 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="fullName" class="block text-xs font-semibold text-slate-300">ชื่อ - นามสกุล <span class="text-neon-green">*</span></label>
+            <input id="fullName" type="text" required placeholder="คุณสมชาย ใจดี / Jane Doe"
+                   class="w-full px-4 py-2.5 rounded-xl bg-navy-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+          </div>
+          <div class="space-y-1.5">
+            <label for="workEmail" class="block text-xs font-semibold text-slate-300">อีเมลองค์กร <span class="text-neon-green">*</span></label>
+            <input id="workEmail" type="email" required placeholder="name@company.com"
+                   class="w-full px-4 py-2.5 rounded-xl bg-navy-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="company" class="block text-xs font-semibold text-slate-300">องค์กร / บริษัท</label>
+            <input id="company" type="text" placeholder="ชื่อบริษัท / ทีม AI / สตาร์ทอัพ"
+                   class="w-full px-4 py-2.5 rounded-xl bg-navy-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+          </div>
+          <div class="space-y-1.5">
+            <label for="topic" class="block text-xs font-semibold text-slate-300">หัวข้อการติดต่อ / รูปแบบโครงการ</label>
+            <select id="topic"
+                    class="w-full px-4 py-2.5 rounded-xl bg-navy-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-400 transition">
+              <option value="fulltime">ตำแหน่งงานประจำ AI Engineering / Solutions Architect</option>
+              <option value="advisory">ที่ปรึกษาออกแบบสถาปัตยกรรม Agentic AI</option>
+              <option value="rag">พัฒนาระบบ Production RAG / Local LLM</option>
+              <option value="other">สอบถามรายละเอียดอื่นๆ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="message" class="block text-xs font-semibold text-slate-300">รายละเอียดข้อความ <span class="text-neon-green">*</span></label>
+          <textarea id="message" rows="4" required placeholder="เล่าเกี่ยวกับทีม AI ของคุณ ตำแหน่งที่เปิดรับ หรือโจทย์ระบบที่กำลังวางแผนพัฒนาได้เลยครับ..."
+                    class="w-full px-4 py-3 rounded-xl bg-navy-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button type="submit" class="btn-gradient px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2">
+            <span>✈</span>
+            <span>ส่งข้อความ</span>
+          </button>
+          <button type="button" onclick="showToast('เปิดตารางนัดหมายพูดคุย (Calendar Booking) เรียบร้อยแล้วครับ', 'info')" class="px-5 py-3 rounded-xl bg-navy-900 border border-slate-700 hover:border-cyan-400 text-cyan-400 text-sm font-semibold flex items-center gap-2 transition">
+            <span>📅</span>
+            <span>นัดหมายพูดคุย</span>
+          </button>
+        </div>
+
+        <p class="text-[11px] font-mono text-slate-500">
+          ฟอร์มพร้อมใช้งาน — เตรียมช่องต่อ API หลังบ้านไว้แล้ว (VITE_CONTACT_ENDPOINT)
+        </p>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-800/80 bg-navy-950/90 py-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 shrink-0 rounded-full bg-navy-900 border border-cyan-400/40 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21V11" stroke="#39ff14" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 13C12 8.5 15.5 5 20 5C20 9.5 16.5 13 12 13Z" stroke="#39ff14" stroke-width="1.8" fill="rgba(57,255,20,0.2)"/>
+            <path d="M12 15C12 11 9 8 5 8C5 12 8 15 12 15Z" stroke="#00e5ff" stroke-width="1.8" fill="rgba(0,229,255,0.2)"/>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <div class="font-extrabold tracking-wider text-sm">
+            <span class="text-cyan-400">DEEP</span> <span class="text-neon-green">INSERT</span>
+          </div>
+          <p class="text-xs text-slate-300">เอกดนัย คงวัฒนานนท์ — AI Systems Engineer &amp; Agentic AI Solutions Architect</p>
+          <p class="text-[11px] font-mono text-slate-500">Beyond Chatbots. Engineering Intelligence. | มากกว่าแค่แชทบอท คือการวางโครงสร้างระบบอัจฉริยะ</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-start md:items-end gap-3">
+        <div class="flex items-center gap-4 text-xs text-slate-400">
+          <a href="https://github.com/deepinsert-ai" target="_blank" rel="noopener" class="hover:text-white transition">GitHub</a>
+          <a href="https://linkedin.com/in/ekdanai-k" target="_blank" rel="noopener" class="hover:text-cyan-400 transition">LinkedIn</a>
+          <a href="mailto:contact@deepinsert.ai" class="hover:text-neon-green transition">Email</a>
+        </div>
+        <button onclick="openResumeModal()" class="px-4 py-2 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-neon-green hover:bg-emerald-900/60 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span data-i18n="nav_resume">ดาวน์โหลดเรซูเม่</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== ARCHITECTURE / PROJECT DETAIL MODAL ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card-highlight rounded-2xl max-w-xl w-full p-6 space-y-4 relative">
+      <button onclick="closeModal('detailModal')" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-navy-900 border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+      <div id="modalBadge" class="inline-block px-2.5 py-1 rounded bg-emerald-950 border border-emerald-500/40 text-neon-green text-xs font-semibold"></div>
+      <h3 id="modalTitle" class="text-xl font-extrabold text-white"></h3>
+      <p id="modalSummary" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="rounded-xl bg-navy-950 border border-slate-800 p-4 space-y-2">
+        <div class="text-xs font-mono text-cyan-400 font-bold">SYSTEM FLOW &amp; COMPONENTS</div>
+        <div id="modalFlow" class="text-xs font-mono text-slate-300 leading-relaxed"></div>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeModal('detailModal')" class="btn-gradient px-5 py-2 rounded-xl text-xs font-bold">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESUME MODAL ==================== -->
+  <div id="resumeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 relative border-cyan-500/40">
+      <button onclick="closeModal('resumeModal')" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-navy-900 border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+      <div class="text-xs font-mono text-cyan-400 font-semibold">RESUME / CV</div>
+      <h3 class="text-xl font-extrabold text-white">เอกดนัย คงวัฒนานนท์</h3>
+      <p class="text-xs sm:text-sm text-slate-300">AI Systems Engineer | Agentic AI Solutions Architect (DEEP INSERT)</p>
+      <div class="rounded-xl bg-navy-950 border border-slate-800 p-4 text-xs text-slate-400 space-y-1.5 font-mono">
+        <div>• Core Stack: Python, FastAPI, Ollama, Gemini, Pydantic</div>
+        <div>• Focus: Privacy-First Agentic AI, Hybrid Routing, RAG</div>
+        <div>• Experience: Business Ops → Tech → Data → AI Architect</div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeModal('resumeModal')" class="px-4 py-2 rounded-xl bg-navy-900 border border-slate-700 text-xs text-slate-300">ยกเลิก</button>
+        <button onclick="downloadSampleResume()" class="btn-gradient px-5 py-2 rounded-xl text-xs font-bold">ดาวน์โหลดไฟล์ (.txt)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-navy-900 border border-neon-green/60 text-xs sm:text-sm text-white shadow-[0_0_24px_rgba(57,255,20,0.2)]"></div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // ---------- 1. Interactive Architecture Diagram Data ----------
+    const nodeData = {
+      user: {
+        badge: 'จุดรับคำขอและระบุตัวตน (Entry Gateway)',
+        title: 'User / Client App (แอปพลิเคชันผู้ใช้งาน)',
+        tech: 'REST / WebSocket • JWT Session Token',
+        desc: 'รับคำถามหรือเอกสารจากพนักงานในองค์กร พร้อมแนบ Session Token เพื่อแยกสิทธิ์การเข้าถึงข้อมูล (RBAC) และระบุตัวตนเซสชันอย่างปลอดภัย',
+        impact: 'ผลลัพธ์ทางธุรกิจ: ควบคุมสิทธิ์การเข้าถึงข้อมูลระดับแผนก ป้องกันพนักงานเห็นข้อมูลข้ามสิทธิ์'
+      },
+      intent: {
+        badge: 'คัดกรองความซับซ้อน (Triage Layer)',
+        title: 'Intent Analysis (วิเคราะห์เจตนาและความซับซ้อน)',
+        tech: 'Lightweight Classifier • Domain Rules',
+        desc: 'วิเคราะห์ประเภทงานและความยากของคำสั่ง เพื่อจำแนกว่าเป็นงานค้นหาข้อมูลภายใน งานวิเคราะห์เชิงลึก หรือคำสั่งที่ต้องเรียกใช้เครื่องมือ (Tool Calling)',
+        impact: 'ผลลัพธ์ทางธุรกิจ: ลดเวลาตอบสนอง (Latency) โดยไม่ส่งคำถามง่ายๆ ไปใช้โมเดลราคาแพงเกินจำเป็น'
+      },
+      pii: {
+        badge: 'เกราะป้องกันข้อมูลลับ (Zero-Leakage Layer)',
+        title: 'PII Detection & Guard (ตรวจจับและปกปิดข้อมูลลับ)',
+        tech: 'Regex + Local NER • Deterministic Redaction',
+        desc: 'สแกนข้อความและเอกสารแบบเรียลไทม์ เพื่อตรวจจับเลขบัตรประชาชน ชื่อลูกค้า เลขบัญชี และข้อมูล NDA จากนั้นทำการ Masking หรือบังคับให้อยู่ในเครื่องเท่านั้น',
+        impact: 'ผลลัพธ์ทางธุรกิจ: ผ่านมาตรฐานความปลอดภัยข้อมูลองค์กร (PDPA / NDA) 100% ก่อนส่งต่อข้อมูล'
+      },
+      router: {
+        badge: 'ตัวคุมเส้นทางตามนโยบาย (Policy-Driven Orchestrator)',
+        title: 'Hybrid AI Router (ตัวจัดเส้นทาง AI อัจฉริยะ)',
+        tech: 'Python Policy Engine • Dynamic Fallback',
+        desc: 'ส่งงานความลับสูงไปรันบน Local Ollama ในเครื่อง ดึงความจำต่อเนื่องจาก Memory Loop และส่งงานวิเคราะห์ซับซ้อนที่คัดกรองแล้วไปที่ Cloud LLM',
+        impact: 'ผลลัพธ์ทางธุรกิจ: ช่วยลดค่าใช้จ่าย API ได้สูงสุด 60% โดยยังได้ความแม่นยำและความปลอดภัยระดับองค์กร'
+      },
+      local: {
+        badge: 'ประมวลผลภายในองค์กร 100% (Air-Gapped)',
+        title: 'Local LLM (Ollama On-Premise)',
+        tech: 'Ollama • Quantized Open-Weight Models',
+        desc: 'ประมวลผลเอกสารลับ สัญญา และข้อมูล PII ภายในเซิร์ฟเวอร์ขององค์กรโดยไม่ต้องเชื่อมต่ออินเทอร์เน็ตภายนอก ตัดความเสี่ยงข้อมูลรั่วไหลเป็นศูนย์',
+        impact: 'ผลลัพธ์ทางธุรกิจ: ไม่มีค่าใช้จ่าย Token ต่อครั้ง และรองรับงานกฎหมาย/การเงินที่ห้ามส่งข้อมูลออกนอกบริษัท'
+      },
+      memory: {
+        badge: 'ระบบจัดการความจำต่อเนื่อง (State Engine)',
+        title: 'Memory Loop (Context State & SQLite)',
+        tech: 'Context Loop Framework • Isolated SQLite',
+        desc: 'บีบอัดและจัดเก็บสถานะงานสำคัญข้ามรอบการสนทนา แยกฐานความจำตาม Session ID เพื่อไม่ให้ AI ลืมบริบทหรือสับสนข้อมูลระหว่างผู้ใช้งาน',
+        impact: 'ผลลัพธ์ทางธุรกิจ: ลดการใช้ Token ซ้ำซ้อนลง 45% และทำให้ Agent ทำงานหลายขั้นตอนได้แม่นยำต่อเนื่อง'
+      },
+      cloud: {
+        badge: 'โมเดลวิเคราะห์ขั้นสูง (Sanitized Cloud)',
+        title: 'Cloud LLM (Google Gemini API)',
+        tech: 'Gemini API • Sanitized Payload Only',
+        desc: 'รับเฉพาะข้อมูลที่ผ่านการคัดกรอง PII แล้ว เพื่อใช้ความสามารถในการให้เหตุผลซับซ้อน (Complex Reasoning) และการสังเคราะห์รายงานระดับผู้บริหาร',
+        impact: 'ผลลัพธ์ทางธุรกิจ: ได้คุณภาพคำตอบระดับ Frontier Model ในขณะที่ข้อมูลสำคัญยังปลอดภัย'
+      },
+      response: {
+        badge: 'ตรวจสอบโครงสร้างและอนุมัติ (Validation & Audit)',
+        title: 'Validated Response (Pydantic + HITL)',
+        tech: 'Pydantic Schema • Human-in-the-Loop Gate',
+        desc: 'บังคับผลลัพธ์จาก AI ให้ตรงตาม JSON Schema 100% พร้อมบันทึก Audit Log และส่งให้มนุษย์ตรวจสอบอนุมัติในเคสที่มีความเสี่ยงสูง',
+        impact: 'ผลลัพธ์ทางธุรกิจ: เชื่อมต่อผลลัพธ์เข้า ERP/CRM ได้ทันทีโดยระบบไม่พัง และตรวจสอบย้อนหลังได้ทุกขั้นตอน'
+      }
+    };
+
+    let currentSimMode = 'local';
+    let isSimulating = false;
+
+    function selectNode(nodeKey) {
+      const data = nodeData[nodeKey];
+      if (!data) return;
+
+      document.querySelectorAll('.arch-node').forEach(el => el.classList.remove('node-selected'));
+      const activeEl = document.getElementById('node-' + nodeKey);
+      if (activeEl) activeEl.classList.add('node-selected');
+
+      document.getElementById('ndBadge').textContent = data.badge;
+      document.getElementById('ndTitle').textContent = data.title;
+      document.getElementById('ndTech').textContent = data.tech;
+      document.getElementById('ndDesc').textContent = data.desc;
+      document.getElementById('ndImpact').textContent = data.impact;
+    }
+
+    function setSimMode(mode) {
+      currentSimMode = mode;
+      const localBtn = document.getElementById('modeLocalBtn');
+      const cloudBtn = document.getElementById('modeCloudBtn');
+
+      if (mode === 'local') {
+        localBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-950/90 border border-emerald-500/40 text-neon-green font-semibold transition';
+        cloudBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 font-medium transition';
+      } else {
+        cloudBtn.className = 'px-3 py-1.5 rounded-lg bg-cyan-950/90 border border-cyan-500/40 text-cyan-300 font-semibold transition';
+        localBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 font-medium transition';
+      }
+    }
+
+    async function runSimulation() {
+      if (isSimulating) return;
+      isSimulating = true;
+
+      const btn = document.getElementById('simulateBtn');
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = '<span>⟳</span><span>กำลังจำลอง...</span>';
+
+      const allNodes = document.querySelectorAll('.arch-node');
+      allNodes.forEach(el => {
+        el.classList.remove('node-sim-active', 'node-dimmed');
+      });
+
+      const sequence = currentSimMode === 'local'
+        ? ['user', 'intent', 'pii', 'router', 'local', 'memory', 'response']
+        : ['user', 'intent', 'pii', 'router', 'cloud', 'memory', 'response'];
+
+      // Dim unused branch
+      const unusedId = currentSimMode === 'local' ? 'node-cloud' : 'node-local';
+      document.getElementById(unusedId).classList.add('node-dimmed');
+
+      for (const step of sequence) {
+        selectNode(step);
+        const el = document.getElementById('node-' + step);
+        el.classList.add('node-sim-active');
+        await new Promise(r => setTimeout(r, 620));
+        el.classList.remove('node-sim-active');
+      }
+
+      // Animate feedback dot going back up
+      const dot = document.getElementById('feedbackPulseDot');
+      if (dot) {
+        dot.style.top = '85%';
+        await new Promise(r => setTimeout(r, 200));
+        dot.style.top = '8%';
+        await new Promise(r => setTimeout(r, 750));
+        dot.style.top = '33%';
+      }
+
+      document.getElementById(unusedId).classList.remove('node-dimmed');
+      selectNode('router');
+      btn.innerHTML = originalHTML;
+      isSimulating = false;
+      showToast(
+        currentSimMode === 'local'
+          ? 'จำลองเสร็จสิ้น: ตรวจพบข้อมูลลับ (PII) → ระบบสลับไปรันบน Local Ollama 100%'
+          : 'จำลองเสร็จสิ้น: คัดกรอง PII เรียบร้อย → ส่งวิเคราะห์บน Cloud Gemini API',
+        'success'
+      );
+    }
+
+    // ---------- 2. Project Filter ----------
+    function filterProjects(category, btnEl) {
+      document.querySelectorAll('.proj-filter-btn').forEach(btn => {
+        btn.className = 'proj-filter-btn px-3.5 py-1.5 rounded-lg bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-medium transition';
+      });
+      btnEl.className = 'proj-filter-btn btn-gradient px-3.5 py-1.5 rounded-lg text-xs font-bold';
+
+      document.querySelectorAll('.project-card').forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (category === 'all' || cardCat === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // ---------- 3. Blueprints Tabs ----------
+    const blueprints = {
+      contextLoop: {
+        badge: 'สถาปัตยกรรมหน่วยความจำ',
+        title: 'Context Loop Framework',
+        tech: 'Python • FastAPI • SQLite • JSON Schema',
+        problem: 'ปกติ LLM ไม่จำสถานะเดิม การเอาประวัติแชททั้งหมดมาต่อกันยาวๆ ทำให้เปลือง Token ตอบช้า และความแม่นยำลดลง',
+        decision: 'ออกแบบวงจรความจำ 4 ขั้นตอน (Ingest → Compress → Persist → Hydrate) แยกข้อมูลงานปัจจุบันออกจากความจำระยะยาวอย่างชัดเจน',
+        impact: 'ทำให้ Agent จำบริบทงานต่อเนื่องได้แม่นยำ พร้อมลดการใช้ Token เฉลี่ยลงประมาณ 45%',
+        svg: `
+          <svg class="w-full max-w-md h-28" viewBox="0 0 420 110" fill="none">
+            <rect x="10" y="34" width="96" height="40" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="58" y="58" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Turn Input</text>
+
+            <rect x="160" y="10" width="106" height="36" rx="8" fill="#071324" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="213" y="32" fill="#38bdf8" font-size="11" font-family="JetBrains Mono" text-anchor="middle">State Engine</text>
+
+            <rect x="160" y="64" width="106" height="36" rx="8" fill="#071324" stroke="#84cc16" stroke-width="1.5"/>
+            <text x="213" y="86" fill="#a3e635" font-size="11" font-family="JetBrains Mono" text-anchor="middle">SQLite Store</text>
+
+            <rect x="316" y="34" width="96" height="40" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="364" y="58" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Context Out</text>
+
+            <path d="M106 50 L160 28" stroke="#38bdf8" stroke-width="1.4"/>
+            <path d="M266 28 L316 50" stroke="#39ff14" stroke-width="1.4"/>
+            <path d="M106 58 L160 80" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <path d="M266 80 L316 58" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <path d="M213 46 L213 64" stroke="#38bdf8" stroke-width="1.2"/>
+          </svg>`
+      },
+      hybridRouting: {
+        badge: 'สถาปัตยกรรมจัดเส้นทางโมเดล',
+        title: 'Hybrid LLM Routing',
+        tech: 'Python Policy Engine • Ollama • Google Gemini • FastAPI',
+        problem: 'การส่งทุกคำขอไปที่ Cloud LLM ทำให้ค่าใช้จ่ายบานปลายและเสี่ยงข้อมูลลับรั่วไหล ขณะที่การใช้ Local LLM อย่างเดียวอาจไม่พอสำหรับงานวิเคราะห์ซับซ้อน',
+        decision: 'สร้าง Policy Router ตัดสินใจตามระดับความลับ (PII Score) และความซับซ้อนของงาน สลับระหว่าง Local Ollama และ Sanitized Cloud API อัตโนมัติ',
+        impact: 'ลดค่าใช้จ่าย API ได้สูงสุด 60% พร้อมรักษาความปลอดภัยระดับ Air-Gapped สำหรับเอกสารสำคัญ',
+        svg: `
+          <svg class="w-full max-w-md h-28" viewBox="0 0 420 110" fill="none">
+            <rect x="10" y="34" width="96" height="40" rx="8" fill="#071324" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="58" y="58" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Policy Router</text>
+
+            <rect x="165" y="10" width="110" height="36" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="220" y="32" fill="#39ff14" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Local Ollama</text>
+
+            <rect x="165" y="64" width="110" height="36" rx="8" fill="#071324" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="220" y="86" fill="#38bdf8" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Cloud Gemini</text>
+
+            <rect x="320" y="34" width="92" height="40" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="366" y="58" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Unified JSON</text>
+
+            <path d="M106 48 L165 28" stroke="#39ff14" stroke-width="1.5"/>
+            <path d="M106 60 L165 82" stroke="#38bdf8" stroke-width="1.5"/>
+            <path d="M275 28 L320 48" stroke="#39ff14" stroke-width="1.5"/>
+            <path d="M275 82 L320 60" stroke="#38bdf8" stroke-width="1.5"/>
+          </svg>`
+      },
+      sessionMemory: {
+        badge: 'สถาปัตยกรรมแยกสิทธิ์ข้อมูล',
+        title: 'Session Memory Architecture',
+        tech: 'SQLite WAL • Multi-Tenant Namespace • Async Python',
+        problem: 'ในระบบที่มีพนักงานใช้งานพร้อมกันหลายคน ความจำของ Agent อาจปะปนกันจนเกิดข้อมูลรั่วไหลข้ามแผนก',
+        decision: 'แยก Namespace ด้วย Tenant ID + User Session ID ทุกชั้น พร้อมระบบ Checkpointing ที่ตรวจสอบย้อนหลังได้',
+        impact: 'มั่นใจได้ว่าไม่มีข้อมูลข้ามเซสชัน (Zero Cross-Session Leakage) และรองรับการทำงานพร้อมกันได้อย่างเสถียร',
+        svg: `
+          <svg class="w-full max-w-md h-28" viewBox="0 0 420 110" fill="none">
+            <rect x="12" y="14" width="100" height="34" rx="8" fill="#071324" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="62" y="35" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Tenant A</text>
+            <rect x="12" y="62" width="100" height="34" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="62" y="83" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Tenant B</text>
+
+            <rect x="160" y="34" width="110" height="42" rx="8" fill="#071324" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="215" y="59" fill="#38bdf8" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Isolated Vault</text>
+
+            <rect x="314" y="34" width="96" height="42" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="362" y="59" fill="#39ff14" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Checkpoint DB</text>
+
+            <path d="M112 31 L160 50" stroke="#38bdf8" stroke-width="1.4"/>
+            <path d="M112 79 L160 60" stroke="#39ff14" stroke-width="1.4"/>
+            <path d="M270 55 L314 55" stroke="#39ff14" stroke-width="1.5"/>
+          </svg>`
+      },
+      governance: {
+        badge: 'สถาปัตยกรรมธรรมาภิบาล AI',
+        title: 'AI Governance Layer',
+        tech: 'PII Redactor • Pydantic V2 • Audit Trail',
+        problem: 'องค์กรไม่สามารถนำ AI ขึ้นใช้งานจริงได้หากตรวจสอบไม่ได้ว่า AI ตอบอะไร ใช้ข้อมูลไหน และคำตอบตรงตามกฎระเบียบหรือไม่',
+        decision: 'วางชั้น Governance ครอบทั้งขาเข้า (PII Redaction) และขาออก (Strict Schema Validation + Citation Check + Immutable Audit Log)',
+        impact: 'ตรวจสอบย้อนหลังได้ 100% ลดความเสี่ยงจาก Hallucination และพร้อมรองรับมาตรฐาน PDPA ขององค์กร',
+        svg: `
+          <svg class="w-full max-w-md h-28" viewBox="0 0 420 110" fill="none">
+            <rect x="10" y="34" width="108" height="40" rx="8" fill="#071324" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="64" y="58" fill="#fda4af" font-size="11" font-family="JetBrains Mono" text-anchor="middle">PII Redactor</text>
+            <rect x="154" y="34" width="112" height="40" rx="8" fill="#071324" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="210" y="58" fill="#38bdf8" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Schema Guard</text>
+            <rect x="302" y="34" width="108" height="40" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="356" y="58" fill="#39ff14" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Audit Trail</text>
+            <path d="M118 54 L154 54" stroke="#94a3b8" stroke-width="1.5"/>
+            <path d="M266 54 L302 54" stroke="#39ff14" stroke-width="1.5"/>
+          </svg>`
+      },
+      hitl: {
+        badge: 'กระบวนการตรวจสอบโดยมนุษย์',
+        title: 'Human-in-the-Loop Process',
+        tech: 'Confidence Thresholds • Escalation Queue • Approval API',
+        problem: 'งานการเงินและกฎหมายมีความเสี่ยงสูง หากปล่อยให้ AI ตัดสินใจหรือส่งผลลัพธ์อัตโนมัติทั้งหมดอาจเกิดความเสียหายต่อธุรกิจ',
+        decision: 'กำหนดเกณฑ์ความมั่นใจ (Confidence Score) และจุดพักงาน (Escalation Gate) เพื่อให้ผู้เชี่ยวชาญกดอนุมัติหรือแก้ไขก่อนดำเนินการขั้นสุดท้าย',
+        impact: 'ผสมผสานความเร็วของ AI เข้ากับวิจารณญาณของมนุษย์ สร้างความเชื่อมั่นให้ผู้บริหารและทีมปฏิบัติการ',
+        svg: `
+          <svg class="w-full max-w-md h-28" viewBox="0 0 420 110" fill="none">
+            <rect x="10" y="34" width="104" height="40" rx="8" fill="#071324" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="62" y="58" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" text-anchor="middle">AI Draft</text>
+            <rect x="154" y="34" width="116" height="40" rx="8" fill="#071324" stroke="#facc15" stroke-width="1.5"/>
+            <text x="212" y="58" fill="#fde047" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Human Review</text>
+            <rect x="310" y="34" width="100" height="40" rx="8" fill="#071324" stroke="#39ff14" stroke-width="1.5"/>
+            <text x="360" y="58" fill="#39ff14" font-size="11" font-family="JetBrains Mono" text-anchor="middle">Approved Out</text>
+            <path d="M114 54 L154 54" stroke="#38bdf8" stroke-width="1.5"/>
+            <path d="M270 54 L310 54" stroke="#39ff14" stroke-width="1.5"/>
+          </svg>`
+      }
+    };
+
+    function selectBlueprint(key, btnEl) {
+      const bp = blueprints[key];
+      if (!bp) return;
+
+      if (btnEl) {
+        document.querySelectorAll('.bp-tab-btn').forEach(btn => {
+          btn.className = 'bp-tab-btn px-4 py-2 rounded-xl bg-navy-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs font-semibold transition';
+        });
+        btnEl.className = 'bp-tab-btn btn-gradient px-4 py-2 rounded-xl text-xs font-bold';
+      }
+
+      document.getElementById('bpBadge').textContent = bp.badge;
+      document.getElementById('bpTitle').textContent = bp.title;
+      document.getElementById('bpTech').textContent = bp.tech;
+      document.getElementById('bpProblem').textContent = bp.problem;
+      document.getElementById('bpDecision').textContent = bp.decision;
+      document.getElementById('bpImpact').textContent = bp.impact;
+      document.getElementById('bpDiagramContainer').innerHTML = bp.svg;
+    }
+
+    // ---------- 4. Project Detail Modal ----------
+    const projectModals = {
+      core: {
+        badge: 'AI Platform • Flagship',
+        title: 'DEEP INSERT CORE — System Architecture',
+        summary: 'แพลตฟอร์ม AI Orchestration ระดับองค์กรที่รวม PII Guard, Hybrid LLM Routing, Context Loop Memory และ Pydantic Validation ไว้ใน Pipeline เดียวกัน',
+        flow: 'Client API → Intent Triage → PII Redaction → Policy Router → [Ollama Local | Gemini Cloud] + SQLite Context Loop → Pydantic Schema Validator → HITL Audit → Verified JSON'
+      },
+      context: {
+        badge: 'AI Architecture • Flagship',
+        title: 'Context Loop Framework — Memory Lifecycle',
+        summary: 'เฟรมเวิร์กควบคุมสถานะและความจำแบบ Multi-Tenant ที่ป้องกันการปะปนของข้อมูลและลดขนาด Prompt ให้กระชับอยู่เสมอ',
+        flow: 'Incoming Turn → Ingest & Tag Tenant → State Compression → SQLite WAL Checkpoint → Selective Context Hydration → LLM Prompt Builder'
+      },
+      ncp: {
+        badge: 'Learning Platform • Flagship',
+        title: 'NCP-AAI Learning Hub — Full-Stack Architecture',
+        summary: 'แพลตฟอร์มฝึกสอบ NVIDIA-Certified Professional: Agentic AI พร้อมระบบ Spaced Repetition และการวิเคราะห์ความพร้อมรายโดเมน',
+        flow: 'React + TypeScript SPA → FastAPI Assessment Engine → Active Recall & Spaced-Repetition Scheduler → Domain Readiness Analytics DB'
+      },
+      finance: {
+        badge: 'Financial AI • Multi-Agent',
+        title: 'Agentic Financial Intelligence — Workflow',
+        summary: 'ระบบ Multi-Agent วิเคราะห์งบการเงิน คำนวณอัตราส่วน ตรวจหาความผิดปกติ และจัดทำรายงานผู้บริหารพร้อมจุดอนุมัติโดยมนุษย์',
+        flow: 'Financial PDFs/CSVs → Extraction Agent → Ratio & Variance Agent → Risk Scoring Agent → Human Reviewer Gate → Executive Report'
+      },
+      legal: {
+        badge: 'Legal AI • 100% On-Premise',
+        title: 'Legal Intelligence Assistant — Air-Gapped RAG',
+        summary: 'ระบบตรวจสัญญาและข้อกฎหมายที่รันบน Local LLM 100% เพื่อรักษาความลับ NDA พร้อมระบุมาตราและย่อหน้าอ้างอิงทุกคำตอบ',
+        flow: 'Contract Document → Local PII Masker → Hybrid RAG (BM25 + Local Embeddings) → Ollama Local LLM → Citation-Grounded Clause Risk Report'
+      }
+    };
+
+    function openProjectModal(key) {
+      const item = projectModals[key];
+      if (!item) return;
+      document.getElementById('modalBadge').textContent = item.badge;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalSummary').textContent = item.summary;
+      document.getElementById('modalFlow').textContent = item.flow;
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openResumeModal() {
+      const modal = document.getElementById('resumeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadSampleResume() {
+      const content = [
+        'AKEDANAI / EKDANAI KONGWATTANON',
+        'AI Systems Engineer | Agentic AI Solutions Architect (DEEP INSERT)',
+        'Email: contact@deepinsert.ai | LinkedIn: linkedin.com/in/ekdanai-k | GitHub: github.com/deepinsert-ai',
+        '',
+        'SPECIALIZED IN:',
+        'Python, FastAPI, Agentic AI, Production RAG, Hybrid Local/Cloud LLM Routing, Ollama, Gemini, Pydantic, SQLite',
+        '',
+        'FLAGSHIP PROJECTS:',
+        '1. DEEP INSERT CORE - Privacy-First Enterprise AI Orchestration Platform',
+        '2. Context Loop Framework - Multi-Tenant State & Memory Architecture',
+        '3. NCP-AAI Learning Hub - Full-Stack Agentic AI Exam Prep Platform',
+        '4. Agentic Financial Intelligence - Multi-Agent Financial Risk Workflow',
+        '5. Legal Intelligence Assistant - 100% Local Air-Gapped Contract Review'
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Ekdanai_Kongwattanon_AI_Architect_Resume.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      closeModal('resumeModal');
+      showToast('ดาวน์โหลดไฟล์เรซูเม่เรียบร้อยแล้วครับ', 'success');
+    }
+
+    // ---------- 5. Contact Form Handler ----------
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('fullName').value.trim();
+      showToast(`ขอบคุณคุณ ${name} ครับ ระบบได้รับข้อความของคุณเรียบร้อยแล้ว`, 'success');
+      e.target.reset();
+    }
+
+    // ---------- 6. Language Switcher (TH / EN) ----------
+    const i18n = {
+      th: {
+        nav_resume: 'ดาวน์โหลดเรซูเม่',
+        hero_badge: 'พัฒนาระบบ Agentic AI ที่ปกป้องข้อมูลความลับขององค์กร',
+        hero_name: 'เอกดนัย คงวัฒนานนท์',
+        hero_bio: 'ออกแบบและพัฒนาระบบ AI ระดับ Production, Agentic Workflows และระบบที่เข้าใจบริบทงานจริง เพื่อแก้ปัญหาธุรกิจในองค์กร โดยข้อมูลความลับไม่รั่วไหลออกสู่ภายนอก',
+        hero_spec: 'ความเชี่ยวชาญหลัก (SPECIALIZED IN)',
+        hero_cta_projects: 'ดูผลงานระบบ AI',
+        hero_cta_github: 'ดู GitHub',
+        stat_1_title: 'โปรเจกต์ AI ที่พัฒนา',
+        stat_1_sub: 'ทั้งระบบ Production และต้นแบบใช้งานจริง',
+        stat_2_title: 'แบบสถาปัตยกรรมระบบ',
+        stat_2_sub: 'โครงสร้างระบบ Enterprise & Agentic AI',
+        stat_3_title: 'แพลตฟอร์ม AI หลัก',
+        stat_4_title: 'ออกแบบระบบเองทั้งหมด',
+        stat_4_sub: 'ดูแลครบตั้งแต่โครงสร้างจนถึงโค้ด',
+        diag_title: 'แผนผังการทำงานของระบบแบบเรียลไทม์',
+        diag_sim_btn: 'จำลองการทำงาน',
+        proj_eyebrow: 'ระบบใช้งานจริงและผลงานเชิงวิศวกรรม',
+        proj_heading: 'ผลงานระบบ AI ที่โดดเด่น (Featured Projects)'
+      },
+      en: {
+        nav_resume: 'Download Resume',
+        hero_badge: 'Building Privacy-First Agentic AI Systems for Enterprises',
+        hero_name: 'Ekdanai Kongwattanon',
+        hero_bio: 'Designing and engineering production-grade AI systems, Agentic Workflows, and context-aware architectures that solve real enterprise problems with zero data leakage.',
+        hero_spec: 'SPECIALIZED IN',
+        hero_cta_projects: 'View AI Projects',
+        hero_cta_github: 'View GitHub',
+        stat_1_title: 'AI Projects Built',
+        stat_1_sub: 'Production systems & working prototypes',
+        stat_2_title: 'System Blueprints',
+        stat_2_sub: 'Enterprise & Agentic AI architectures',
+        stat_3_title: 'Flagship AI Platform',
+        stat_4_title: 'End-to-End Ownership',
+        stat_4_sub: 'From architecture design to production code',
+        diag_title: 'Real-Time System Architecture Flow',
+        diag_sim_btn: 'Simulate Flow',
+        proj_eyebrow: 'Production Systems & Engineering Work',
+        proj_heading: 'Featured AI Projects'
+      }
+    };
+
+    function setLanguage(lang) {
+      const enBtn = document.getElementById('langEnBtn');
+      const thBtn = document.getElementById('langThBtn');
+
+      if (lang === 'en') {
+        enBtn.className = 'px-2.5 py-1 rounded-md bg-gradient-to-r from-cyan-400 to-neon-green text-navy-950 font-bold transition';
+        thBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition';
+      } else {
+        thBtn.className = 'px-2.5 py-1 rounded-md bg-gradient-to-r from-cyan-400 to-neon-green text-navy-950 font-bold transition';
+        enBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang] && i18n[lang][key]) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+    }
+
+    // ---------- 7. Toast Helper ----------
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    // Initialize default blueprint on load
+    window.addEventListener('DOMContentLoaded', () => {
+      selectBlueprint('contextLoop');
+    });
+  </script>
+</body>
+</html>
